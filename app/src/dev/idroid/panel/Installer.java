@@ -178,6 +178,10 @@ final class Installer {
     }
 
     static void manageHelper(Activity activity, Device device) {
+        if (!device.installed(activity)) {  // the Assistant goes into a root: there is none to take it
+            toast(activity, activity.getString(R.string.ipa_no_ios));
+            return;
+        }
         File home = device.home(activity);
         run(home, () -> {
             try {

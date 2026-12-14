@@ -458,6 +458,10 @@ public final class SettingsActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.settings_delete_system_delete, (dialog, which) -> {
                     if (DownloadService.running() || deleting) return;
+                    if (Installer.busy()) {  // an IPA came while the dialog was open
+                        android.widget.Toast.makeText(this, R.string.settings_delete_system_installing, android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     deleting = true;
                     final android.content.Context app = getApplicationContext();
                     new Thread(() -> {
@@ -474,11 +478,13 @@ public final class SettingsActivity extends Activity {
                         runOnUiThread(() -> {
                             if (now) {
                                 // The app opens again at the guide's firmware step: this device went
-                                // through the steps before it already.
-                                startActivity(new android.content.Intent(app, SetupActivity.class)
-                                        .putExtra(SetupActivity.FIRMWARE_STEP, true)
-                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                                                | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                                // through the steps before it already. A root that could not be moved
+                                // is still there to boot, as after a switch.
+                                android.content.Intent open = d.installed(app)
+                                        ? new android.content.Intent(app, MainActivity.class)
+                                        : new android.content.Intent(app, SetupActivity.class).putExtra(SetupActivity.FIRMWARE_STEP, true);
+                                startActivity(open.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                        | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
                                 finish();
                             } else if (!isFinishing() && !isDestroyed()) {
                                 render();
