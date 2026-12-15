@@ -733,6 +733,7 @@ static void serve(int fd) {
   }
   g_on_screen = 0;
   g_layer_shown = 0;
+  g_hidden = 0;
   // The size stays: it is the guest's panel, which a new host draws the same, and a panel laid
   // out while no frame is coming (the app coming back to the front) reads it. The next frame is
   // news either way.
@@ -925,6 +926,7 @@ JNIEXPORT void JNICALL Java_dev_idroid_panel_DisplayLink_setSurface(JNIEnv* env,
     g_parent_owned = 0;
     g_on_screen = 0;
     g_layer_shown = 0;
+    g_hidden = 0;
     if (new_parent) {
       ASurfaceControl* control = ASurfaceControl_create(new_parent, "iDroid panel");
       if (control) {

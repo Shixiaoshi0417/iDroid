@@ -3588,9 +3588,10 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
           }
           // Each layer's rectangles: the part of its surface shown at 0xac and where on the
           // panel at 0x10c, 16 bytes a layer (x, y, width, height).
-          if (inband.size() >= 0x14c)
+          if (!cursor_only && inband.size() >= 0x14c)
             for (int l = 0; l < 4; ++l) {
               if (!ids[l + 1]) continue;
+              if (mac && l == 1) continue;
               SwapLayer layer{ids[l + 1], {}, {}, nullptr, false};
               memcpy(layer.src, inband.data() + 0xac + 0x10 * l, 16);
               memcpy(layer.dst, inband.data() + 0x10c + 0x10 * l, 16);
@@ -3616,7 +3617,7 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
             }
           }
           if (active_mask & kCursorLayer) update_cursor_layer(inband, ids[2]);
-          if (!mac || swap.surface || !swap.waits.empty() || !swap.signals.empty()) {
+          if (!mac || swap.surface || Composer::composes(swap) || !swap.waits.empty() || !swap.signals.empty()) {
             swap_end(std::move(swap));
           }
         }
